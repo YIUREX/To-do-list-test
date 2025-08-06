@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="es"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tareas Personalizada</title>
+    <style>
+        :root {
+            --bg: #f4f4f4;
+            --text: #333;
+            --accent: #007bff;
+        }body.dark-mode {
+        --bg: #1e1e1e;
+        --text: #f0f0f0;
+        --accent: #66aaff;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 500px;
+        margin-top: 2rem;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .input-group {
+        display: flex;
+        margin-bottom: 1rem;
+    }
+
+    input[type="text"] {
+        flex: 1;
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        padding: 0.5rem 1rem;
+        border: none;
+        background-color: var(--accent);
+        color: white;
+        cursor: pointer;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        padding: 0.5rem;
+        background: white;
+        border-bottom: 1px solid #ccc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dark-mode li {
+        background: #2a2a2a;
+    }
+
+    .settings {
+        margin-top: 1rem;
+        text-align: center;
+    }
+
+    .modal {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 2rem;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        display: none;
+        z-index: 1000;
+    }
+
+    .dark-mode .modal {
+        background-color: #2a2a2a;
+    }
+
+    .modal.active {
+        display: block;
+    }
+
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        z-index: 999;
+    }
+
+    .overlay.active {
+        display: block;
+    }
+</style>
+
+</head><body>
+    <div class="container">
+        <h1 id="list-title">Mi Lista</h1>
+        <div class="input-group">
+            <input type="text" id="task-input" placeholder="Nueva tarea...">
+            <button onclick="addTask()">Añadir</button>
+        </div>
+        <ul id="task-list"></ul>
+        <div class="settings">
+            <button onclick="toggleSettings()">⚙ Ajustes</button>
+            <p>Total tareas: <span id="task-count">0</span></p>
+        </div>
+    </div><div class="overlay" id="overlay" onclick="closeModal()"></div>
+
+<div class="modal" id="settings-modal">
+    <h2>Ajustes</h2>
+    <label>
+        <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()">
+        Modo oscuro
+    </label>
+    <br><br>
+    <label>
+        Nombre de la lista:
+        <input type="text" id="rename-title-input">
+        <button onclick="renameList()">Cambiar</button>
+    </label>
+    <br><br>
+    <button onclick="sortTasks()">Ordenar alfabéticamente</button>
+    <br><br>
+    <button onclick="closeModal()">Cerrar</button>
+</div>
+
+<script>
+    const taskList = document.getElementById("task-list");
+    const taskInput = document.getElementById("task-input");
+    const taskCount = document.getElementById("task-count");
+    const overlay = document.getElementById("overlay");
+    const settingsModal = document.getElementById("settings-modal");
+
+    function addTask() {
+        const text = taskInput.value.trim();
+        if (!text) return;
+
+        const li = document.createElement("li");
+        li.textContent = text;
+        li.onclick = () => {
+            li.remove();
+            updateTaskCount();
+        };
+
+        taskList.appendChild(li);
+        taskInput.value = "";
+        updateTaskCount();
+    }
+
+    function updateTaskCount() {
+        taskCount.textContent = taskList.children.length;
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+    }
+
+    function toggleSettings() {
+        overlay.classList.add("active");
+        settingsModal.classList.add("active");
+    }
+
+    function closeModal() {
+        overlay.classList.remove("active");
+        settingsModal.classList.remove("active");
+    }
+
+    function renameList() {
+        const newName = document.getElementById("rename-title-input").value.trim();
+        if (newName) {
+            document.getElementById("list-title").textContent = newName;
+        }
+    }
+
+    function sortTasks() {
+        const tasks = Array.from(taskList.children);
+        tasks.sort((a, b) => a.textContent.localeCompare(b.textContent));
+        taskList.innerHTML = "";
+        tasks.forEach(t => taskList.appendChild(t));
+    }
+</script>
+
+</body></html>
